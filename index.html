@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>luisfitparedes</title>
+  <meta name="apple-mobile-web-app-title" content="luisfitparedes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      padding-bottom: 44px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--primary);
+    }
+
+    .btn-icon {
+      background: var(--card);
+      border: 1px solid var(--card-light);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .goal-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .goal-btn {
+      background: var(--bg);
+      border: 2px solid transparent;
+      color: var(--muted);
+      padding: 10px 0;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .goal-btn.active {
+      border-color: var(--primary);
+      color: var(--text);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .timer-wrapper {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 10px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 260px;
+      transform: rotate(-90deg);
+    }
+
+    .circle-bg {
+      fill: none;
+      stroke: var(--bg);
+      stroke-width: 16;
+    }
+
+    .circle-progress {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 16;
+      stroke-linecap: round;
+      stroke-dasharray: 691.15;
+      stroke-dashoffset: 691.15;
+      transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+    }
+
+    .timer-center {
+      text-align: center;
+      z-index: 2;
+      padding: 0 18px;
+    }
+
+    .timer-status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .timer-clock {
+      font-size: 2.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+    }
+
+    .timer-percent {
+      font-size: 0.9rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .times-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-light);
+      text-align: center;
+    }
+
+    .time-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .time-box strong {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-primary, .btn-secondary, .btn-danger {
+      flex: 1;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #052e16;
+    }
+
+    .btn-secondary {
+      background: var(--card-light);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .stage-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+    }
+
+    .stage-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .stage-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .stages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stage-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stage-item.current {
+      border: 1px solid var(--primary);
+      color: var(--text);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .stage-item.done {
+      color: var(--primary);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-info strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+    }
+
+    .history-info small {
+      color: var(--muted);
+      font-size: 0.8rem;
+      display: block;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: var(--card-light);
+      color: var(--text);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .mini-btn.del {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .backup-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      width: 100%;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h3 {
+      font-size: 1.15rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .form-group input, .form-group select {
+      background: var(--bg);
+      border: 1px solid var(--card-light);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 1rem;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <h1>luisfitparedes</h1>
+      <button class="btn-icon" id="notifBtn" onclick="requestNotifications()">🔔 Activar avisos</button>
+    </header>
+
+    <!-- Selector de Meta -->
+    <div class="card">
+      <div class="goal-selector">
+        <button class="goal-btn" data-hours="12" onclick="setGoal(12)">12 horas</button>
+        <button class="goal-btn" data-hours="14" onclick="setGoal(14)">14 horas</button>
+        <button class="goal-btn active" data-hours="16" onclick="setGoal(16)">16 horas</button>
+      </div>
+    </div>
+
+    <!-- Reloj Circular -->
+    <div class="card">
+      <div class="timer-wrapper">
+        <svg class="timer-svg" viewBox="0 0 260 260">
+          <circle class="circle-bg" cx="130" cy="130" r="110"></circle>
+          <circle class="circle-progress" id="progressCircle" cx="130" cy="130" r="110"></circle>
+        </svg>
+        <div class="timer-center">
+          <div class="timer-status" id="timerStatus">Sin ayuno activo</div>
+          <div class="timer-clock" id="timerClock">00:00:00</div>
+          <div class="timer-percent" id="timerPercent">0% de la meta</div>
+        </div>
+      </div>
+
+      <div class="times-row">
+        <div class="time-box">
+          <span>Última comida</span>
+          <strong id="startTimeLabel">--:--</strong>
+        </div>
+        <div class="time-box">
+          <span>Meta alcanzada</span>
+          <strong id="endTimeLabel">--:--</strong>
+        </div>
+      </div>
+
+      <div class="actions" id="actionButtons">
+        <button class="btn-primary" onclick="openStartModal()">Iniciar Ayuno</button>
+      </div>
+    </div>
+
+    <!-- Etapa Actual -->
+    <div class="card">
+      <span class="stage-badge" id="stageBadge">En espera</span>
+      <div class="stage-title" id="stageTitle">¿Listo para empezar?</div>
+      <div class="stage-desc" id="stageDesc">Anota la hora de tu última comida (por ejemplo, 5:00 PM) para ver en tiempo real cómo avanza tu cuerpo.</div>
+
+      <div class="stages-list" id="stagesList"></div>
+    </div>
+
+    <!-- Historial -->
+    <div class="card">
+      <div class="history-header">
+        <h3>Historial de Ayunos</h3>
+        <small id="historyCount" style="color: var(--muted);">0 registros</small>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <!-- Respaldo -->
+    <div class="card">
+      <div class="history-header" style="margin-bottom: 6px;">
+        <h3>Respaldo de Datos</h3>
+        <small style="color: var(--primary);">Auto-guardado activo</small>
+      </div>
+      <p class="backup-note">Tu progreso se guarda automáticamente en el teléfono aunque salgas o lo apagues. También puedes guardar una copia manual aquí:</p>
+      <div class="actions" style="margin-top: 8px;">
+        <button class="btn-secondary" onclick="exportData()">Descargar copia</button>
+        <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Restaurar copia</button>
+        <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Iniciar / Editar -->
+  <div class="modal-backdrop" id="fastModal">
+    <div class="modal">
+      <h3 id="modalTitle">Anotar última comida</h3>
+      <div class="form-group">
+        <label for="inputStart">Fecha y hora de inicio</label>
+        <input type="datetime-local" id="inputStart" />
+      </div>
+      <div class="form-group" id="endGroup" style="display: none;">
+        <label for="inputEnd">Fecha y hora de fin</label>
+        <input type="datetime-local" id="inputEnd" />
+      </div>
+      <div class="form-group">
+        <label for="inputGoal">Meta del ayuno</label>
+        <select id="inputGoal">
+          <option value="12">12 horas</option>
+          <option value="14">14 horas</option>
+          <option value="16">16 horas</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn-primary" onclick="saveModal()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "luisfitparedes_data_v1";
+    const STAGES = [
+      { min: 0, max: 4, title: "Digestión y absorción", desc: "Tu cuerpo está procesando los nutrientes y subiendo la insulina para almacenar energía." },
+      { min: 4, max: 8, title: "Bajando glucosa", desc: "La digestión terminó. El nivel de azúcar en sangre y la insulina comienzan a bajar y estabilizarse." },
+      { min: 8, max: 12, title: "Vaciando el hígado", desc: "Tu cuerpo usa el glucógeno guardado en el hígado para mantenerte con energía y se prepara para quemar grasa." },
+      { min: 12, max: 14, title: "Modo quema de grasa", desc: "Comienzas a oxidar grasa almacenada y el hígado inicia una limpieza metabólica más profunda." },
+      { min: 14, max: 999, title: "Botando toxinas (Autofagia)", desc: "Tu cuerpo activa la renovación celular profunda, reciclando desechos y toxinas acumuladas." }
+    ];
+
+    const CIRCUMFERENCE = 2 * Math.PI * 110;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("miAyunoState");
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { goalHours: 16, activeFast: null, history: [] };
+    }
+
+    let state = loadState();
+    let editMode = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        alert("No se pudo guardar en la memoria del navegador.");
+      }
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `luisfitparedes-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.history)) {
+            state = parsed;
+            saveState();
+            render();
+            alert("¡Copia restaurada con éxito!");
+          } else {
+            alert("El archivo no es un respaldo válido.");
+          }
+        } catch (err) {
+          alert("Error al leer el archivo de respaldo.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function toLocalInput(iso) {
+      const d = iso ? new Date(iso) : new Date();
+      const offset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+    }
+
+    function formatTime(iso) {
+      if (!iso) return "--:--";
+      const d = new Date(iso);
+      return d.toLocaleString("es-VE", {
+        weekday: "short",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function setGoal(hours) {
+      state.goalHours = hours;
+      if (state.activeFast) {
+        state.activeFast.goalHours = hours;
+        state.activeFast.notifiedGoal = false;
+      }
+      saveState();
+      render();
+    }
+
+    function requestNotifications() {
+      if (!("Notification" in window)) {
+        alert("Tu navegador no soporta notificaciones.");
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        const btn = document.getElementById("notifBtn");
+        if (perm === "granted") {
+          btn.textContent = "🔔 Avisos activos";
+          new Notification("luisfitparedes", { body: "¡Notificaciones activadas correctamente!" });
+        } else {
+          btn.textContent = "🔕 Avisos bloqueados";
+        }
+      });
+    }
+
+    function notify(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body });
+      }
+    }
+
+    function openStartModal() {
+      editMode = "start";
+      document.getElementById("modalTitle").textContent = "Anotar última comida";
+      document.getElementById("inputStart").value = toLocalInput();
+      document.getElementById("endGroup").style.display = "none";
+      document.getElementById("inputGoal").value = state.goalHours;
+      document.getElementById("fastModal").classList.add("open");
+    }
+
+    function openEditActiveModal() {
+      editMode = "active";
+      document.getElementById("modalTitle").textContent = "Editar ayuno actual";
+      document.getElementById("inputStart").value = toLocalInput(state.activeFast.start);
+      document.getElementById("endGroup").style.display = "none";
+      document.getElementById("inputGoal").value = state.activeFast.goalHours;
+      document.getElementById("fastModal").classList.add("open");
+    }
+
+    function openEditHistoryModal(id) {
+      const item = state.history.find(h => h.id === id);
+      if (!item) return;
+      editMode = id;
+      document.getElementById("modalTitle").textContent = "Editar ayuno guardado";
+      document.getElementById("inputStart").value = toLocalInput(item.start);
+      document.getElementById("inputEnd").value = toLocalInput(item.end);
+      document.getElementById("endGroup").style.display = "flex";
+      document.getElementById("inputGoal").value = item.goalHours;
+      document.getElementById("fastModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("fastModal").classList.remove("open");
+    }
+
+    function saveModal() {
+      const startVal = document.getElementById("inputStart").value;
+      const goalVal = parseInt(document.getElementById("inputGoal").value, 10);
+      if (!startVal) return;
+
+      const startIso = new Date(startVal).toISOString();
+
+      if (editMode === "start") {
+        state.goalHours = goalVal;
+        state.activeFast = {
+          start: startIso,
+          goalHours: goalVal,
+          notifiedStage: -1,
+          notifiedGoal: false
+        };
+      } else if (editMode === "active") {
+        state.goalHours = goalVal;
+        state.activeFast.start = startIso;
+        state.activeFast.goalHours = goalVal;
+        state.activeFast.notifiedGoal = false;
+      } else {
+        const endVal = document.getElementById("inputEnd").value;
+        const item = state.history.find(h => h.id === editMode);
+        if (item && endVal) {
+          item.start = startIso;
+          item.end = new Date(endVal).toISOString();
+          item.goalHours = goalVal;
+        }
+      }
+
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function finishFast() {
+      if (!state.activeFast) return;
+      const endIso = new Date().toISOString();
+      state.history.unshift({
+        id: Date.now().toString(),
+        start: state.activeFast.start,
+        end: endIso,
+        goalHours: state.activeFast.goalHours
+      });
+      state.activeFast = null;
+      saveState();
+      render();
+    }
+
+    function cancelActiveFast() {
+      if (!confirm("¿Seguro que deseas borrar el ayuno en curso?")) return;
+      state.activeFast = null;
+      saveState();
+      render();
+    }
+
+    function deleteHistory(id) {
+      if (!confirm("¿Eliminar este registro del historial?")) return;
+      state.history = state.history.filter(h => h.id !== id);
+      saveState();
+      render();
+    }
+
+    function render() {
+      document.querySelectorAll(".goal-btn").forEach(btn => {
+        btn.classList.toggle("active", parseInt(btn.dataset.hours, 10) === state.goalHours);
+      });
+
+      const circle = document.getElementById("progressCircle");
+      const statusEl = document.getElementById("timerStatus");
+      const clockEl = document.getElementById("timerClock");
+      const percentEl = document.getElementById("timerPercent");
+      const startLbl = document.getElementById("startTimeLabel");
+      const endLbl = document.getElementById("endTimeLabel");
+      const actionBox = document.getElementById("actionButtons");
+      const stageBadge = document.getElementById("stageBadge");
+      const stageTitle = document.getElementById("stageTitle");
+      const stageDesc = document.getElementById("stageDesc");
+      const stagesList = document.getElementById("stagesList");
+
+      if (state.activeFast) {
+        const startMs = new Date(state.activeFast.start).getTime();
+        const nowMs = Date.now();
+        const elapsedMs = Math.max(0, nowMs - startMs);
+        const goalMs = state.activeFast.goalHours * 3600000;
+        const elapsedHours = elapsedMs / 3600000;
+        const pct = Math.min(100, (elapsedMs / goalMs) * 100);
+
+        circle.style.strokeDashoffset = CIRCUMFERENCE - (pct / 100) * CIRCUMFERENCE;
+        circle.style.stroke = elapsedMs >= goalMs ? "#f59e0b" : "#10b981";
+
+        statusEl.textContent = elapsedMs >= goalMs ? "¡Meta cumplida!" : "Ayuno en curso";
+        clockEl.textContent = formatDuration(elapsedMs);
+        percentEl.textContent = `${Math.floor(pct)}% de ${state.activeFast.goalHours}h`;
+        startLbl.textContent = formatTime(state.activeFast.start);
+        endLbl.textContent = formatTime(new Date(startMs + goalMs).toISOString());
+
+        actionBox.innerHTML = `
+          <button class="btn-secondary" onclick="openEditActiveModal()">Editar</button>
+          <button class="btn-danger" onclick="cancelActiveFast()">Borrar</button>
+          <button class="btn-primary" onclick="finishFast()">Terminar</button>
+        `;
+
+        let currentIdx = STAGES.findIndex(s => elapsedHours >= s.min && elapsedHours < s.max);
+        if (currentIdx === -1) currentIdx = STAGES.length - 1;
+        const curStage = STAGES[currentIdx];
+
+        stageBadge.textContent = `Etapa ${currentIdx + 1} de ${STAGES.length}`;
+        stageTitle.textContent = curStage.title;
+        stageDesc.textContent = curStage.desc;
+
+        if (currentIdx > state.activeFast.notifiedStage) {
+          if (state.activeFast.notifiedStage !== -1) {
+            notify("luisfitparedes - Nueva etapa", `${curStage.title}: ${curStage.desc}`);
+          }
+          state.activeFast.notifiedStage = currentIdx;
+          saveState();
+        }
+
+        if (elapsedMs >= goalMs && !state.activeFast.notifiedGoal) {
+          notify("luisfitparedes - ¡Meta alcanzada!", `Completaste tus ${state.activeFast.goalHours} horas.`);
+          state.activeFast.notifiedGoal = true;
+          saveState();
+        }
+
+        stagesList.innerHTML = STAGES.map((s, idx) => {
+          const cls = idx === currentIdx ? "stage-item current" : (idx < currentIdx ? "stage-item done" : "stage-item");
+          const range = s.max > 100 ? `${s.min}h+` : `${s.min}-${s.max}h`;
+          return `<div class="${cls}"><span>${idx < currentIdx ? "✓ " : ""}${s.title}</span><span>${range}</span></div>`;
+        }).join("");
+
+      } else {
+        circle.style.strokeDashoffset = CIRCUMFERENCE;
+        statusEl.textContent = "Sin ayuno activo";
+        clockEl.textContent = "00:00:00";
+        percentEl.textContent = `Meta lista: ${state.goalHours}h`;
+        startLbl.textContent = "--:--";
+        endLbl.textContent = "--:--";
+
+        actionBox.innerHTML = `<button class="btn-primary" onclick="openStartModal()">Iniciar Ayuno</button>`;
+        stageBadge.textContent = "En espera";
+        stageTitle.textContent = "¿Listo para empezar?";
+        stageDesc.textContent = "Anota la hora de tu última comida (por ejemplo, 5:00 PM) para ver en tiempo real cómo avanza tu cuerpo.";
+
+        stagesList.innerHTML = STAGES.map(s => {
+          const range = s.max > 100 ? `${s.min}h+` : `${s.min}-${s.max}h`;
+          return `<div class="stage-item"><span>${s.title}</span><span>${range}</span></div>`;
+        }).join("");
+      }
+
+      const histList = document.getElementById("historyList");
+      document.getElementById("historyCount").textContent = `${state.history.length} registros`;
+      if (state.history.length === 0) {
+        histList.innerHTML = `<small style="color: var(--muted);">Aún no tienes ayunos terminados.</small>`;
+      } else {
+        histList.innerHTML = state.history.map(item => {
+          const diffMs = Math.max(0, new Date(item.end).getTime() - new Date(item.start).getTime());
+          const hrs = (diffMs / 3600000).toFixed(1);
+          return `
+            <div class="history-item">
+              <div class="history-info">
+                <strong>${hrs}h ayunadas (Meta ${item.goalHours}h)</strong>
+                <small>Inicio: ${formatTime(item.start)}</small>
+                <small>Fin: ${formatTime(item.end)}</small>
+              </div>
+              <div class="history-actions">
+                <button class="mini-btn" onclick="openEditHistoryModal('${item.id}')">Editar</button>
+                <button class="mini-btn del" onclick="deleteHistory('${item.id}')">Borrar</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // Guarda y resincroniza al salir o volver a la app
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) saveState();
+      else render();
+    });
+    window.addEventListener("pagehide", saveState);
+    window.addEventListener("beforeunload", saveState);
+
+    if ("Notification" in window && Notification.permission === "granted") {
+      document.getElementById("notifBtn").textContent = "🔔 Avisos activos";
+    }
+
+    render();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>
